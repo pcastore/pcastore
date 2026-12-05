@@ -309,6 +309,7 @@ async function handleMiniApp(request, env, corsHeaders, ctx) {
   if (!userRaw) return json({ error: 'Missing user in initData' }, 400, corsHeaders);
   const tgUser = JSON.parse(userRaw);
 
+  if (await pcaTgBanned(env, String(tgUser.id))) return json({ error: 'Your account has been restricted. Contact support.' }, 403, corsHeaders);
   const token = await mintFirebaseToken(env, tgUser);
   // (no login DM here any more: the "Login အောင်မြင်ပါပြီ" card is sent ONCE, when the account is first linked - /notify-connected)
   return json({ token, user: tgUser }, 200, corsHeaders);
@@ -383,6 +384,7 @@ async function handleWidget(request, env, corsHeaders, ctx) {
     photo_url: rest.photo_url,
   };
 
+  if (await pcaTgBanned(env, String(tgUser.id))) return json({ error: 'Your account has been restricted. Contact support.' }, 403, corsHeaders);
   const token = await mintFirebaseToken(env, tgUser);
   // (no login DM here any more: the "Login အောင်မြင်ပါပြီ" card is sent ONCE, when the account is first linked - /notify-connected)
   return json({ token, user: tgUser }, 200, corsHeaders);
@@ -2546,18 +2548,18 @@ async function submitTopupReceipt(env, ctx, chatId, telegramId, fileId, session,
   try {
     const receiptUrl = await uploadTelegramPhotoToD1(env, fileId);
 
-    const topupId = await fsCreateDoc(env, 'walletTopups', {
-      amount: session.amount,
-      paymentMethod: session.paymentMethodName,
-      receiptUrl,
-      status: 'Pending',
-      timestamp: new Date(),
-      userId: acct.guestId,
-      userName: displayName,
-      userPhone: '',
+    // The order Worker creates (and signs) the request - this bot never writes walletTopups itself.
+    const res = await callCouponWorker(env, '/bot-create-topup', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ secret: await getAdminBroadcastSecret(env), telegramId, topup: { amount: session.amount, paymentMethod: session.paymentMethodName, receiptUrl } }),
     });
+    const data = await res.json().catch(() => null);
+    if (data && !data.ok && res.status < 500) { // refused (limit, duplicate receipt, restricted): retrying will not help
+      await clearBotSession(env, telegramId);
+      return sendTelegramMessage(env, chatId, `❌ ${data.error || 'Top up failed'}`, MAIN_KEYBOARD);
+    }
+    if (!data || !data.ok) throw new Error('bot-create-topup failed (' + res.status + ')');
     await clearBotSession(env, telegramId);
-    pingCouponWorker(env, 'topup', topupId).catch(() => {});
     return sendTelegramMessage(env, chatId, t(lang, 'topupSuccess', session.amount.toLocaleString()), MAIN_KEYBOARD);
   } catch (e) {
     console.error('submitTopupReceipt failed:', e);
@@ -4353,6 +4355,7 @@ function textMessageToRich(text, replyMarkup, parseMode) {
 }
 
 async function sendTelegramMessage(env, chatId, text, replyMarkup, parseMode) {
+  replyMarkup = pcaCleanMarkup(env, chatId, replyMarkup); text = pcaCleanText(env, chatId, text);
   const richMsg = textMessageToRich(text, replyMarkup, parseMode);
   if (richMsg) {
     try {
@@ -4384,6 +4387,7 @@ async function sendTelegramMessage(env, chatId, text, replyMarkup, parseMode) {
 // tell their caller "not delivered" (the caller then retries / skips its
 // "already sent" flag) instead of always answering ok:true.
 async function sendTelegramMessageChecked(env, chatId, text, replyMarkup) {
+  replyMarkup = pcaCleanMarkup(env, chatId, replyMarkup); text = pcaCleanText(env, chatId, text);
   const payload = prepareOutgoing({ chat_id: chatId }, text, replyMarkup);
   try {
     const res = await tgFetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
@@ -4608,8 +4612,120 @@ function fsField(fields, key) {
   return undefined;
 }
 
+// ---------------------------------------------------------------------------
+// PCA guard  (same rules as telegram-order: an ID must really belong to the account that uses it)
+// ---------------------------------------------------------------------------
+// telegramAccounts/tg_<id> is a pointer the browser can write, so the bot never trusts it alone. On every
+// account lookup the users/{guestId} doc it points to must belong to THIS Telegram id (authUid === tg_<id>,
+// written by the Worker - or, for very old accounts, telegramId === id with no authUid yet):
+//   - not owned + ID without "PCA-"  -> banned at once
+//   - not owned + "PCA-" ID          -> banned at once (the pointer was forged to somebody else's wallet)
+//   - owned (new PCA- IDs and older IDs alike) -> legit
+// Legit accounts also carry a link code: pcaLinks/tg_<id> (server only) and telegramAccounts/tg_<id>.pcaCode
+// must be equal. After it is verified, and it is at least 1 minute old, BOTH are replaced by a new code.
+// A missing / different code on an account that IS owned is simply re-created (never a ban).
+// Ban = pcaBans/tg_<id> (telegram-order's guard reads the same doc): no bot, no login token, no new account.
+// Variables: PCA_BAN_MODE=monitor -> alert only, never ban.   ADMIN_URLS=https://admin.example,... -> any
+// button / text carrying one of these addresses is removed from messages sent to customers.
+const PCA_PREFIX = 'PCA-';
+const PCA_ROTATE_MS = 60 * 1000;
+const _pcaSeen = new Map();    // telegramId -> { guestId, at }  (verified in the last minute)
+const _pcaBanned = new Map();  // telegramId -> { at, v }
+
+function pcaBase(env) { return `https://firestore.googleapis.com/v1/projects/${firestoreProjectId(env)}/databases/(default)/documents`; }
+function pcaEnc(v) {
+  if (typeof v === 'boolean') return { booleanValue: v };
+  if (typeof v === 'number') return { integerValue: String(Math.round(v)) };
+  if (v instanceof Date) return { timestampValue: v.toISOString() };
+  return { stringValue: String(v) };
+}
+async function pcaGetDoc(env, path) {
+  const token = await getFirestoreAccessToken(env);
+  const r = await fetch(`${pcaBase(env)}/${path}`, { headers: { Authorization: `Bearer ${token}` } });
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error('pcaGetDoc ' + r.status);
+  return (await r.json()).fields || {};
+}
+async function pcaPatchDoc(env, path, obj) {
+  const token = await getFirestoreAccessToken(env);
+  const mask = Object.keys(obj).map((k) => `updateMask.fieldPaths=${encodeURIComponent(k)}`).join('&');
+  const fields = {};
+  for (const k in obj) fields[k] = pcaEnc(obj[k]);
+  const r = await fetch(`${pcaBase(env)}/${path}?${mask}`, {
+    method: 'PATCH', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ fields }),
+  });
+  if (!r.ok) throw new Error('pcaPatchDoc ' + r.status);
+}
+function pcaNewCode() {
+  const b = crypto.getRandomValues(new Uint8Array(24));
+  return btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+async function pcaTgBanned(env, telegramId) {
+  const hit = _pcaBanned.get(telegramId);
+  if (hit && Date.now() - hit.at < 60000) return hit.v;
+  let v = false;
+  try { v = !!(await pcaGetDoc(env, `pcaBans/tg_${telegramId}`)); } catch (e) { return false; } // read failure: do not lock anybody out
+  _pcaBanned.set(telegramId, { at: Date.now(), v });
+  if (_pcaBanned.size > 2000) _pcaBanned.clear();
+  return v;
+}
+async function pcaBanTg(env, telegramId, guestId, reason) {
+  const monitor = String(env.PCA_BAN_MODE || '') === 'monitor';
+  console.warn('PCA guard:', monitor ? 'MONITOR' : 'BAN', reason, 'tg=' + telegramId, 'id=' + guestId);
+  try {
+    if (!monitor) {
+      await pcaPatchDoc(env, `pcaBans/tg_${telegramId}`, { uid: 'tg_' + telegramId, reason, hint: String(guestId).slice(0, 80), userId: '', ip: '', by: 'pcastore', at: new Date() });
+      _pcaBanned.set(telegramId, { at: Date.now(), v: true });
+    }
+  } catch (e) { console.error('pcaBanTg write failed', e && e.message); }
+  await alertAdmin(env, monitor ? 'PCA guard (monitor only)' : 'PCA guard ban', `Reason: ${reason}\nTelegram: ${telegramId}\nID on the link: ${guestId}`);
+  return monitor;   // true = let the request through (monitor mode)
+}
+// -> true when the link may be used
+async function pcaVerifyLink(env, telegramId, guestId, linkFields, userFields) {
+  const uid = 'tg_' + telegramId;
+  const authUid = String(fsField(userFields, 'authUid') || '');
+  const owned = authUid === uid || (!authUid && String(fsField(userFields, 'telegramId') || '') === String(telegramId));
+  if (!owned) {
+    const reason = String(guestId).startsWith(PCA_PREFIX)
+      ? 'PCA ID does not belong to this Telegram account (link pointer forged)'
+      : 'ID without PCA prefix that does not belong to this Telegram account';
+    return pcaBanTg(env, telegramId, guestId, reason);
+  }
+  const seen = _pcaSeen.get(telegramId);
+  if (seen && seen.guestId === guestId && Date.now() - seen.at < PCA_ROTATE_MS) return true;
+  try {
+    const rec = await pcaGetDoc(env, `pcaLinks/${uid}`);
+    const linkCode = String(fsField(linkFields, 'pcaCode') || '');
+    const ok = rec && fsField(rec, 'guestId') === guestId && linkCode && fsField(rec, 'code') === linkCode;
+    if (!ok) console.warn('PCA guard: link code created/repaired for', uid);
+    const code = pcaNewCode();   // verified (or created now) -> a new code replaces it
+    await pcaPatchDoc(env, `pcaLinks/${uid}`, { guestId, code, at: Date.now() });
+    await pcaPatchDoc(env, `telegramAccounts/${uid}`, { pcaCode: code });
+    _pcaSeen.set(telegramId, { guestId, at: Date.now() });
+    if (_pcaSeen.size > 2000) _pcaSeen.clear();
+  } catch (e) { console.error('pca link code step failed', e && e.message); }
+  return true;
+}
+// Admin panel addresses never reach customers.
+function pcaAdminUrls(env) { return String(env.ADMIN_URLS || '').split(',').map((x) => x.trim().replace(/\/$/, '').toLowerCase()).filter(Boolean); }
+function pcaCleanMarkup(env, chatId, markup) {
+  const urls = pcaAdminUrls(env);
+  if (!urls.length || !markup || !Array.isArray(markup.inline_keyboard) || isAdmin(env, String(chatId))) return markup;
+  const bad = (u) => u && urls.some((a) => String(u).toLowerCase().startsWith(a));
+  return { ...markup, inline_keyboard: markup.inline_keyboard.map((row) => row.filter((b) => !(bad(b.url) || bad(b.web_app && b.web_app.url)))).filter((row) => row.length) };
+}
+function pcaCleanText(env, chatId, text) {
+  const urls = pcaAdminUrls(env);
+  if (!urls.length || typeof text !== 'string' || isAdmin(env, String(chatId))) return text;
+  let out = text;
+  for (const a of urls) out = out.replace(new RegExp(a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[^\\s<"\']*', 'gi'), '');
+  return out;
+}
+
 async function lookupAccountByTelegramId(env, telegramId) {
   try {
+    if (await pcaTgBanned(env, String(telegramId))) return null;
     const token = await getFirestoreAccessToken(env);
     const projectId = firestoreProjectId(env);
     const base = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents`;
@@ -4628,6 +4744,8 @@ async function lookupAccountByTelegramId(env, telegramId) {
     if (!userRes.ok) return null;
     const userDoc = await userRes.json();
     const f = userDoc.fields;
+    if (fsField(f, 'banned') === true) return null;
+    if (!(await pcaVerifyLink(env, String(telegramId), String(guestId), linkDoc.fields, f))) return null;
     return {
       guestId,
       name: fsField(f, 'name'),
@@ -4749,7 +4867,10 @@ async function lookupRecentOrders(env, guestId) {
 // ---------------------------------------------------------------------------
 async function handleNotifyConnected(request, env, corsHeaders) {
   const body = await safeJson(request);
-  const telegramId = body && body.telegramId;
+  // Server-to-server only: without this anyone could make the bot send any customer a fake account / balance message.
+  const configuredSecret = await getAdminBroadcastSecret(env);
+  if (!configuredSecret || !body || !timingSafeEqualStr(String(body.secret || ''), configuredSecret)) return json({ error: 'Unauthorized' }, 401, corsHeaders);
+  const telegramId = body.telegramId;
   if (!telegramId) return json({ error: 'Missing telegramId' }, 400, corsHeaders);
 
   const guestId = body.guestId ? String(body.guestId) : '-';
