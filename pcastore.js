@@ -3091,7 +3091,7 @@ function slimBuyGame(id, g) {
   const pk = (Array.isArray(g.packages) ? g.packages : []).filter((p) => p && typeof p === 'object' && p.amount !== undefined)
     .map((p) => ({
       amount: String(p.amount), price: Number(p.price) || 0, tab: String(p.tab || p.type || 'currency'),
-      g2bulk: p.g2bulk || '', jcplays: p.jcplays || '', voucherId: p.voucherId || '',
+      g2bulk: p.g2bulk || '', g2bulkGame: p.g2bulkGame || '', jcplays: p.jcplays || '', voucherId: p.voucherId || '',
       fazercardOfferId: p.fazercardOfferId || '', fazercardGiftCardId: p.fazercardGiftCardId || '',
     }));
   return {
@@ -3287,12 +3287,12 @@ function parseBuyId(text, needServer) {
   return { playerId: tokens[0].slice(0, 40), serverId: tokens[1].slice(0, 40) };
 }
 
-async function buyCheckName(game, playerId, serverId) {
+async function buyCheckName(game, playerId, serverId, pkg) {
   if (!game.g2bulkCode) return { ok: true, name: '' };
   try {
     const res = await fetch('https://api.g2bulk.com/v1/games/checkPlayerId', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ game: String(game.g2bulkCode), user_id: playerId, server_id: serverId || undefined }),
+      body: JSON.stringify({ game: String((pkg && pkg.g2bulkGame) || game.g2bulkCode), user_id: playerId, server_id: serverId || undefined }),
     });
     if (!res.ok) return { ok: false, retry: true };
     const data = await res.json();
@@ -3313,7 +3313,8 @@ async function handleBuyText(env, chatId, telegramId, text, session) {
     const need = buyNeeds(game);
     const parsed = parseBuyId(text, need.server);
     if (!parsed) return sendTelegramMessage(env, chatId, need.server ? '⚠️ Game ID နဲ့ Server ID နှစ်ခုလုံး ထည့်ပါ။ ဥပမာ <code>123456789 12001</code>' : '⚠️ Game ID ကို ပြန်ထည့်ပါ။', undefined, 'HTML');
-    const chk = await buyCheckName(game, parsed.playerId, parsed.serverId);
+    const _pk = buyNumbered(game).find((x) => x.n === st.buy.idx);
+    const chk = await buyCheckName(game, parsed.playerId, parsed.serverId, _pk);
     if (!chk.ok) {
       return sendTelegramMessage(env, chatId, chk.retry ? '⚠️ Name check ခဏမရနိုင်ပါ။ ခဏနေ ID ပြန်ပို့ပါ။' : '❌ ID မတွေ့ပါ။ Game ID / Server ID ပြန်စစ်ပြီး ပြန်ပို့ပါ။');
     }
@@ -3377,7 +3378,7 @@ async function buyExecute(env, ctx, chatId, telegramId) {
     serverRegion: game.serverName || '', game: game.name, itemAmount: pkg.amount, price: pkg.price * qty, quantity: qty, // price = unit price x quantity (the Worker re-checks it)
     packageTab: buyTabLabel(pkg.tab),
     ...(buy.name ? { inGameName: buy.name } : {}),
-    ...(game.g2bulkCode && pkg.g2bulk ? { g2bulkGameCode: game.g2bulkCode, g2bulkCatalogueName: pkg.g2bulk } : {}),
+    ...(game.g2bulkCode && pkg.g2bulk ? { g2bulkGameCode: pkg.g2bulkGame || game.g2bulkCode, g2bulkCatalogueName: pkg.g2bulk } : {}),
     ...(game.jcplaysProduct && pkg.jcplays ? { jcplaysProduct: game.jcplaysProduct, jcplaysProductId: pkg.jcplays } : {}),
     ...(pkg.voucherId ? { g2bulkVoucherProductId: pkg.voucherId } : {}),
     ...(game.fazercardCategoryId && pkg.fazercardOfferId ? { fazercardCategoryId: game.fazercardCategoryId, fazercardOfferId: pkg.fazercardOfferId } : {}),
