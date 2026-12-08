@@ -409,9 +409,7 @@ const SESSION_TIMEOUT_MS = 20 * 60 * 1000; // 20 minutes
 
 const MAIN_KEYBOARD = {
   keyboard: [
-    [{ text: '🎮 Game List' }, { text: '💼 My Wallet' }],
-    [{ text: '📦 My Orders' }, { text: '👤 My Account' }],
-    [{ text: '💬 Help Center' }, { text: '🌐 Language' }],
+    [{ text: '💼 My Wallet' }, { text: '👤 My Account' }],
     [{ text: '📱 Official Mini App' }],
   ],
   resize_keyboard: true,
@@ -669,16 +667,16 @@ const MESSAGES = {
     en: "Please slow down a bit 🙏 That's a lot of messages — try again shortly.",
   },
   welcomeBack: {
-    my: 'မင်္ဂလာပါ {name} 👋\n\nPCA Game Store မှာ ဂိမ်း Top Up နဲ့ Voucher ဝန်ဆောင်မှုတွေကို လွယ်ကူစွာ အသုံးပြုနိုင်ပါပြီ။\n\nအောက်က Quick Menu ကနေ လိုအပ်တာကို ရွေးချယ်ပါ။',
-    en: 'Welcome back, {name} 👋\n\nTop up games and buy vouchers on PCA Game Store, right from this chat.\n\nPick what you need from the Quick Menu below.',
+    my: 'မင်္ဂလာပါ {name} 👋\n\nPCA Game Store Mini App နဲ့ Account၊ Wallet ကို ကြည့်ရှုနိုင်ပါပြီ။\n\nအောက်က Menu ကနေ ရွေးချယ်ပါ။',
+    en: 'Welcome back, {name} 👋\n\nOpen the PCA Game Store Mini App or check your Account and Wallet.\n\nPick from the menu below.',
   },
   welcomeNew: {
     my: 'မင်္ဂလာပါ 👋\n\nအောက်က 🔐 Login ကိုနှိပ်ပြီး ဝင်ပါ။',
     en: 'Welcome 👋\n\nTap 🔐 Login below to sign in.',
   },
   help: {
-    my: 'PCA Game Store Help Center\n\n🛍️ Shop — Store App ကို တိုက်ရိုက်ဖွင့်ရန်\n🎮 Game List — Top Up / Voucher ခွဲပြီး ဂိမ်းရွေးရန်\n💼 My Wallet — လက်ကျန်ငွေစစ်ရန်နှင့် Wallet ဖြည့်ရန်\n📦 My Orders — အော်ဒါအခြေအနေကြည့်ရန်\n\nဘာသာစကားပြောင်းရန် /language ကို ရိုက်ပါ။\nမေးမြန်းလိုပါက Help Center ကို အသုံးပြုပါ။',
-    en: 'PCA Game Store Help Center\n\n🛍️ Shop — open the Store app directly\n🎮 Game List — browse Top Up / Voucher by game\n💼 My Wallet — check your balance and add funds\n📦 My Orders — check order status\n\nSend /language to switch languages.\nUse Help Center for anything else.',
+    my: 'PCA Game Store\n\n📱 Official Mini App — Store ကို ဖွင့်ရန်\n💼 My Wallet — လက်ကျန်ငွေကြည့်ရန်\n👤 My Account — Account အချက်အလက်ကြည့်ရန်\n\nUpdate နဲ့ Notification တွေကို ဒီ chat ထဲကို အလိုအလျောက် ပို့ပေးပါမယ်။',
+    en: 'PCA Game Store\n\n📱 Official Mini App — open the Store\n💼 My Wallet — view your balance\n👤 My Account — view your account info\n\nUpdates and notifications are sent to this chat automatically.',
   },
   notConnected: {
     my: 'Login မဝင်ရသေးပါ။ အောက်က 🔐 Login ကိုနှိပ်ပါ။',
@@ -711,8 +709,8 @@ const MESSAGES = {
     en: '💬 Help Center\n\nHi, how can we help?\nSend Support your Order ID or a screenshot so we can check faster.',
   },
   fallback: {
-    my: 'နားမလည်ပါ 🤔 အောက်က Menu ထဲကနေ ရွေးချယ်ပေးပါ။ အကူအညီလိုရင် Help Center ကို နှိပ်ပါ။',
-    en: "Sorry, I didn't get that 🤔 Please pick an option from the menu below, or tap Help Center if you need a hand.",
+    my: 'နားမလည်ပါ 🤔 အောက်က Menu ထဲကနေ ရွေးချယ်ပေးပါ။',
+    en: "Sorry, I didn't get that 🤔 Please pick an option from the menu below.",
   },
   languagePrompt: { my: '🌐 ဘာသာစကား ရွေးချယ်ပါ:', en: '🌐 Choose your language:' },
   languageSet: { my: '✅ ဘာသာစကားကို မြန်မာလို ပြောင်းလိုက်ပါပြီ။', en: '✅ Language switched to English.' },
@@ -850,16 +848,16 @@ const MESSAGES_HTML = {
     en: '🙏 <b>Slow down a bit</b>\nToo many messages — try again shortly.',
   },
   welcomeBack: {
-    my: '👋 မင်္ဂလာပါ <b>{name}</b>\n\n<blockquote>PCA Game Store မှာ ဂိမ်း <b>Top Up</b> နဲ့ <b>Voucher</b> ကို လွယ်ကူစွာ ဝယ်နိုင်ပါပြီ။</blockquote>\nအောက်က <b>Quick Menu</b> ကနေ ရွေးပါ 👇',
-    en: '👋 Welcome back, <b>{name}</b>\n\n<blockquote>Top up games and buy vouchers on <b>PCA Game Store</b>, right from this chat.</blockquote>\nPick from the <b>Quick Menu</b> below 👇',
+    my: '👋 မင်္ဂလာပါ <b>{name}</b>\n\n<blockquote><b>PCA Game Store</b> Mini App နဲ့ Account၊ Wallet ကို ကြည့်ရှုနိုင်ပါပြီ။</blockquote>\nအောက်က <b>Menu</b> ကနေ ရွေးပါ 👇',
+    en: '👋 Welcome back, <b>{name}</b>\n\n<blockquote>Open the <b>PCA Game Store</b> Mini App or check your Account and Wallet.</blockquote>\nPick from the <b>Menu</b> below 👇',
   },
   welcomeNew: {
     my: '👋 <b>မင်္ဂလာပါ</b>\nအောက်က <b>🔐 Login</b> ကိုနှိပ်ပြီး ဝင်ပါ။',
     en: '👋 <b>Welcome</b>\nTap <b>🔐 Login</b> below to sign in.',
   },
   help: {
-    my: '📖 <b>PCA Game Store Help</b>\n\n<blockquote>🛍️ <b>Shop</b> — Store App ဖွင့်ရန်\n🎮 <b>Game List</b> — ဂိမ်းရွေးရန်\n💼 <b>My Wallet</b> — လက်ကျန်စစ်/ဖြည့်ရန်\n📦 <b>My Orders</b> — အော်ဒါအခြေအနေ</blockquote>\n🌐 ဘာသာပြောင်းရန် /language\n💬 မေးမြန်းလိုလျှင် <b>Help Center</b>',
-    en: '📖 <b>PCA Game Store Help</b>\n\n<blockquote>🛍️ <b>Shop</b> — open the Store app\n🎮 <b>Game List</b> — browse by game\n💼 <b>My Wallet</b> — balance &amp; top up\n📦 <b>My Orders</b> — order status</blockquote>\n🌐 Switch language: /language\n💬 Anything else: <b>Help Center</b>',
+    my: '📖 <b>PCA Game Store</b>\n\n<blockquote>📱 <b>Official Mini App</b> — Store ဖွင့်ရန်\n💼 <b>My Wallet</b> — လက်ကျန်ကြည့်ရန်\n👤 <b>My Account</b> — Account info</blockquote>\n🔔 Update နဲ့ Notification တွေ ဒီ chat ထဲကို အလိုအလျောက် ပို့ပေးပါမယ်။',
+    en: '📖 <b>PCA Game Store</b>\n\n<blockquote>📱 <b>Official Mini App</b> — open the Store\n💼 <b>My Wallet</b> — view balance\n👤 <b>My Account</b> — account info</blockquote>\n🔔 Updates and notifications arrive in this chat automatically.',
   },
   notConnected: {
     my: '🔐 <b>Login မဝင်ရသေးပါ</b>\nအောက်က <b>🔐 Login</b> ကိုနှိပ်ပါ။',
@@ -1741,29 +1739,10 @@ async function routeTelegramMessage(env, msg) {
   if (session && typeof session.step === 'string' && session.step.startsWith('admin_') && isAdmin(env, telegramId)) {
     return handleAdminInput(env, chatId, telegramId, msg, session);
   }
-  if (session && typeof session.step === 'string' && session.step.startsWith('buy_') && text) {
-    if (MAIN_MENU_TEXTS.has(text)) {
-      await clearBotSession(env, telegramId);
-      // fall through to normal command/menu routing below
-    } else {
-      return handleBuyText(env, chatId, telegramId, text, session);
-    }
-  }
-  if (session && session.step === 'awaiting_amount' && text) {
-    if (MAIN_MENU_TEXTS.has(text)) {
-      await clearBotSession(env, telegramId);
-      // fall through to normal command/menu routing below
-    } else {
-      return handleTopupAmount(env, chatId, telegramId, text);
-    }
-  }
-  if (session && session.step === 'awaiting_order_id' && text) {
-    if (MAIN_MENU_TEXTS.has(text)) {
-      await clearBotSession(env, telegramId);
-      // fall through to normal command/menu routing below
-    } else {
-      return handleTrackOrderId(env, chatId, telegramId, text);
-    }
+  // The bot is now view-only (login / Mini App / wallet / account). Any
+  // leftover buy / top-up / order-tracking session is simply dropped.
+  if (session && typeof session.step === 'string' && !session.step.startsWith('admin_')) {
+    await clearBotSession(env, telegramId);
   }
 
   const lang = await getLanguage(env, telegramId);
@@ -1788,30 +1767,11 @@ async function routeTelegramMessage(env, msg) {
   if (text === '📱 Official Mini App') {
     return sendTelegramMessage(env, chatId, t(lang, 'shopPrompt'), openAppInlineKeyboard());
   }
-  if (text === '🎮 Game List') {
-    return sendGameListCategoryMenu(env, chatId);
-  }
-  // "💼 My Wallet" (old keyboards may still send "💼 Wallet"): show the balance,
-  // with a "➕ Top Up Wallet" inline button underneath. The top-up flow only
-  // starts when that button is tapped (callback 'wallet:topup' below).
   if (text === '💼 My Wallet' || text === '💼 Wallet') {
     return renderWalletCard(env, chatId, null, acct, lang, false);
   }
   if (text === '👤 My Account') {
     return sendAccountCard(env, chatId, acct, lang, telegramId, msg.from);
-  }
-  if (text === '📦 My Orders') {
-    return sendMyOrdersList(env, chatId, acct, lang);
-  }
-  // Legacy keyboard button (removed from MAIN_KEYBOARD) — still honoured for
-  // customers whose Telegram has the old keyboard cached.
-  if (text === '➕ Top Up Wallet') {
-    return startWalletTopup(env, chatId, telegramId, lang);
-  }
-  if (text === '💬 Help Center') {
-    return sendTelegramMessage(env, chatId, t(lang, 'helpCenter'), {
-      inline_keyboard: helpCenterRows(),
-    });
   }
 
   // Fallback — connected but text matched none of the menu buttons/commands
@@ -2268,39 +2228,6 @@ async function routeTelegramCallback(env, cq, ctx) {
   // Admin-only /manage buttons (silently ignored for everyone else).
   if (data.startsWith('adm:')) return handleAdminCallback(env, cq, ctx);
 
-  // Quick-pick amount buttons (see topupAmountRows).
-  if (data.startsWith('topup_amt:')) {
-    const session = await getBotSession(env, telegramId);
-    if (!session || session.step !== 'awaiting_amount') {
-      await answerCallbackQuery(env, cq.id, 'Session ကုန်သွားပါပြီ၊ 💼 My Wallet ထဲက Top Up Wallet ကနေ ပြန်စပါ။');
-      return;
-    }
-    await answerCallbackQuery(env, cq.id);
-    return handleTopupAmount(env, chatId, telegramId, data.slice('topup_amt:'.length));
-  }
-  if (data.startsWith('topup_amt_page:')) {
-    const page = data.endsWith(':2') ? 2 : 1;
-    const messageId = cq.message && cq.message.message_id;
-    const lang = await getLanguage(env, telegramId);
-    await answerCallbackQuery(env, cq.id);
-    if (!messageId) return;
-    return editTelegramMessage(
-      env, chatId, messageId,
-      t(lang, 'topupPrompt', WALLET_TOPUP_MIN.toLocaleString(), WALLET_TOPUP_MAX.toLocaleString()),
-      cancelInlineKeyboard(topupAmountRows(page))
-    );
-  }
-
-  // "➕ Top Up Wallet" button under the 💼 My Wallet balance message.
-  if (data === 'wallet:topup') {
-    await answerCallbackQuery(env, cq.id);
-    const lang = await getLanguage(env, telegramId);
-    const acct = await lookupAccountByTelegramId(env, telegramId);
-    if (!acct) return sendTelegramMessage(env, chatId, t(lang, 'notConnected'));
-    return startWalletTopup(env, chatId, telegramId, lang);
-  }
-
-  // 👁 button under the wallet balance: hide it as ****** / show it again (edits the same message).
   if (data === 'wallet:hide' || data === 'wallet:show') {
     await answerCallbackQuery(env, cq.id);
     const messageId = cq.message && cq.message.message_id;
@@ -2310,31 +2237,8 @@ async function routeTelegramCallback(env, cq, ctx) {
     if (!acct) return sendTelegramMessage(env, chatId, t(lang, 'notConnected'));
     return renderWalletCard(env, chatId, messageId, acct, lang, data === 'wallet:hide');
   }
-
   if (data === 'noop') return answerCallbackQuery(env, cq.id);
-  if (data.startsWith('buy:')) {
-    return handleBuyCallback(env, cq, ctx);
-  }
-  if (data.startsWith('gl:')) {
-    return handleGameListCallback(env, cq);
-  }
-  if (data.startsWith('ag:')) {
-    return handleAvailableGamesCallback(env, cq);
-  }
-  if (data.startsWith('faq:')) {
-    return handleFaqCallback(env, cq);
-  }
-  if (data.startsWith('track:')) {
-    return handleTrackOrderCallback(env, cq);
-  }
   if (data === 'msg:close') return handleCloseCallback(env, cq);
-  if (data.startsWith('ord:')) {
-    return handleOrderDetailCallback(env, cq);
-  }
-  if (data.startsWith('ordst:')) {
-    return handleOrderTrackerCallback(env, cq);
-  }
-
   if (data.startsWith('lang:')) {
     const lang = SUPPORTED_LANGS.includes(data.slice('lang:'.length)) ? data.slice('lang:'.length) : 'my';
     await setLanguage(env, telegramId, lang);
@@ -2342,150 +2246,9 @@ async function routeTelegramCallback(env, cq, ctx) {
     return sendTelegramMessage(env, chatId, t(lang, 'languageSet'), MAIN_KEYBOARD);
   }
 
-  if (data.startsWith('topup_pm:')) {
-    const pmId = data.slice('topup_pm:'.length);
-    const session = await getBotSession(env, telegramId);
-    if (!session || session.step !== 'awaiting_method' || !session.amount) {
-      await answerCallbackQuery(env, cq.id, 'Session ကုန်သွားပါပြီ၊ 💼 My Wallet ထဲက Top Up Wallet ကနေ ပြန်စပါ။');
-      return;
-    }
-    const methods = await listPaymentMethods(env);
-    const method = methods.find((m) => m.id === pmId);
-    if (!method) {
-      await answerCallbackQuery(env, cq.id, 'Payment method မတွေ့ပါ။');
-      return;
-    }
-    // Land on a confirm step rather than jumping straight to "send your
-    // receipt" — lets a customer catch a wrong amount/method before we ask
-    // them for a screenshot, instead of only being able to Cancel and
-    // restart from scratch.
-    await setBotSession(env, telegramId, {
-      step: 'awaiting_confirm',
-      amount: session.amount,
-      paymentMethodName: method.name,
-      paymentMethodNumber: method.number || '',
-      paymentMethodAccountName: method.accountName || '',
-    });
-    await setLastPaymentMethod(env, telegramId, method.id, method.name);
-    await answerCallbackQuery(env, cq.id);
-    return sendTopupConfirmPrompt(env, chatId, session.amount, method.name);
-  }
-
-  // "✅ Confirm" on the amount+method summary — locks the flow in and moves
-  // on to actually requesting the receipt photo.
-  if (data === 'topup_confirm') {
-    const session = await getBotSession(env, telegramId);
-    if (!session || session.step !== 'awaiting_confirm' || !session.amount || !session.paymentMethodName) {
-      await answerCallbackQuery(env, cq.id, 'Session ကုန်သွားပါပြီ၊ 💼 My Wallet ထဲက Top Up Wallet ကနေ ပြန်စပါ။');
-      return;
-    }
-    await setBotSession(env, telegramId, {
-      step: 'awaiting_receipt',
-      amount: session.amount,
-      paymentMethodName: session.paymentMethodName,
-      paymentMethodNumber: session.paymentMethodNumber || '',
-      paymentMethodAccountName: session.paymentMethodAccountName || '',
-    });
-    await answerCallbackQuery(env, cq.id);
-    return sendTelegramMessage(
-      env, chatId,
-      t('my', 'receiptPrompt', { method: session.paymentMethodName, account: session.paymentMethodAccountName || '-', number: session.paymentMethodNumber || '-', amount: session.amount.toLocaleString() }),
-      cancelInlineKeyboard([
-        // Native copy buttons (copy_text): one tap copies the payment number / account name.
-        paymentCopyRow(session.paymentMethodNumber, session.paymentMethodAccountName),
-        [{ text: '🔙 Change Amount', callback_data: 'topup_back_amount' }, { text: '🔙 Change Method', callback_data: 'topup_back_method' }],
-      ].filter((r) => r.length))
-    );
-  }
-
-  // "✏️ Edit" on the confirm summary — offers a choice of what to fix
-  // instead of guessing; each option routes to the existing back-to-amount
-  // or back-to-method handlers below.
-  if (data === 'topup_edit') {
-    const session = await getBotSession(env, telegramId);
-    if (!session || !session.amount) {
-      await answerCallbackQuery(env, cq.id, 'Session ကုန်သွားပါပြီ၊ 💼 My Wallet ထဲက Top Up Wallet ကနေ ပြန်စပါ။');
-      return;
-    }
-    await answerCallbackQuery(env, cq.id);
-    return sendTelegramMessage(
-      env, chatId,
-      t('my', 'topupEditWhat'),
-      cancelInlineKeyboard([
-        [{ text: '🔢 Change Amount', callback_data: 'topup_back_amount' }],
-        [{ text: '💳 Change Method', callback_data: 'topup_back_method' }],
-      ])
-    );
-  }
-
-  // Shared "❌ Cancel" button — attached to every step of the wallet
-  // top-up flow (amount / method / confirm / receipt), so this fires
-  // regardless of which step the customer is currently on.
-  if (data === 'topup_cancel') {
-    await clearBotSession(env, telegramId);
-    const lang = await getLanguage(env, telegramId);
-    await answerCallbackQuery(env, cq.id);
-    await deleteFlowMessages(env, chatId, 'topup'); // every earlier top-up screen
-    if (await deleteBotMessage(env, chatId, cq.message && cq.message.message_id)) return; // message disappears
-    return sendTelegramMessage(env, chatId, t(lang, 'cancelled'), MAIN_KEYBOARD);
-  }
-
-  // "🔙 Change Amount" — reachable from the confirm step and from the
-  // receipt prompt. Unlike the old behavior (Cancel + restart from
-  // scratch), this keeps the flow alive and just re-asks for the amount;
-  // the payment method already picked is dropped since a new amount means
-  // re-confirming the method anyway.
-  if (data === 'topup_back_amount') {
-    const session = await getBotSession(env, telegramId);
-    if (!session) {
-      await answerCallbackQuery(env, cq.id, 'Session ကုန်သွားပါပြီ၊ 💼 My Wallet ထဲက Top Up Wallet ကနေ ပြန်စပါ။');
-      return;
-    }
-    await setBotSession(env, telegramId, { step: 'awaiting_amount' });
-    const lang = await getLanguage(env, telegramId);
-    await answerCallbackQuery(env, cq.id);
-    return sendTelegramMessage(
-      env, chatId,
-      t(lang, 'topupPrompt', WALLET_TOPUP_MIN.toLocaleString(), WALLET_TOPUP_MAX.toLocaleString()),
-      cancelInlineKeyboard(topupAmountRows(1))
-    );
-  }
-
-  // "🔙 Change Method" — reachable from the confirm step and from the
-  // receipt prompt. Steps back to awaiting_method without losing the
-  // amount already entered, instead of forcing a full restart via Cancel.
-  if (data === 'topup_back_method') {
-    const session = await getBotSession(env, telegramId);
-    if (!session || !session.amount) {
-      await answerCallbackQuery(env, cq.id, 'Session ကုန်သွားပါပြီ၊ 💼 My Wallet ထဲက Top Up Wallet ကနေ ပြန်စပါ။');
-      return;
-    }
-    await setBotSession(env, telegramId, { step: 'awaiting_method', amount: session.amount });
-    await answerCallbackQuery(env, cq.id);
-    return sendPaymentMethodPicker(env, chatId, telegramId, session.amount);
-  }
-
-  // "🔄 ထပ်ကြိုးစားမည်" on a failed receipt upload — re-attempts the same
-  // photo (its file_id was stashed on the session when the upload first
-  // failed) instead of forcing the customer to re-send the screenshot or
-  // restart the whole flow.
-  if (data === 'topup_retry_receipt') {
-    const session = await getBotSession(env, telegramId);
-    if (!session || session.step !== 'awaiting_receipt' || !session.amount || !session.paymentMethodName || !session.lastReceiptFileId) {
-      await answerCallbackQuery(env, cq.id, 'Session ကုန်သွားပါပြီ၊ 💼 My Wallet ထဲက Top Up Wallet ကနေ ပြန်စပါ။');
-      return;
-    }
-    const acct = await lookupAccountByTelegramId(env, telegramId);
-    if (!acct) {
-      const lang = await getLanguage(env, telegramId);
-      await answerCallbackQuery(env, cq.id);
-      await clearBotSession(env, telegramId);
-      return sendTelegramMessage(env, chatId, t(lang, 'notConnected'));
-    }
-    await answerCallbackQuery(env, cq.id);
-    await sendTelegramMessage(env, chatId, t(await getLanguage(env, telegramId), 'receiptProcessing'));
-    return submitTopupReceipt(env, ctx, chatId, telegramId, session.lastReceiptFileId, session, acct, acct.name || acct.telegramUsername || acct.guestId);
-  }
+  // Buying / top-up / orders / game list were removed from the bot - those
+  // old buttons (from messages already in a chat) just point to the Mini App.
+  return answerCallbackQuery(env, cq.id, '📱 Mini App ထဲမှာ အသုံးပြုပါ။');
 }
 
 // Shown right before the receipt is requested — a last chance to catch a
@@ -2502,6 +2265,10 @@ function sendTopupConfirmPrompt(env, chatId, amount, methodName) {
 }
 
 async function routeTelegramPhoto(env, msg, ctx) {
+  // Top-up receipts are no longer handled in the bot (use the Mini App).
+  return;
+}
+async function routeTelegramPhotoLegacy(env, msg, ctx) {
   const chatId = msg.chat.id;
   const telegramId = String(msg.from.id);
   const lang = await getLanguage(env, telegramId);
@@ -3171,7 +2938,7 @@ async function renderWalletCard(env, chatId, messageId, acct, lang, hidden) {
   const balStr = hidden ? '******' : Number(acct.walletBalance || 0).toLocaleString();
   const walletTxt = hidden ? t(lang, 'wallet', balStr).replace('****** MMK', '******') : t(lang, 'wallet', balStr);
   const walletKb = { inline_keyboard: [[
-    { text: '➕ Top Up Wallet', callback_data: 'wallet:topup' },
+    { text: '📱 Open Mini App', web_app: { url: STORE_URL } },
     { text: '👁', callback_data: hidden ? 'wallet:show' : 'wallet:hide' },
   ]] };
   if (isMarked(walletTxt)) {
