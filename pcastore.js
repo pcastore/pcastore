@@ -3092,12 +3092,10 @@ function slimBuyGame(id, g) {
     .map((p) => ({
       amount: String(p.amount), price: Number(p.price) || 0, tab: String(p.tab || p.type || 'currency'),
       g2bulk: p.g2bulk || '', g2bulkGame: p.g2bulkGame || '', jcplays: p.jcplays || '', voucherId: p.voucherId || '',
-      fazercardOfferId: p.fazercardOfferId || '', fazercardGiftCardId: p.fazercardGiftCardId || '',
     }));
   return {
     id, name: g.name || '', serverName: g.serverName || '', fulfillProvider: g.fulfillProvider || '',
     g2bulkCode: g.g2bulkCode || '', jcplaysProduct: g.jcplaysProduct || '',
-    fazercardCategoryId: g.fazercardCategoryId || '', fazercardGiftCategoryId: g.fazercardGiftCategoryId || '',
     playerIdRequired: g.playerIdRequired !== false, serverIdRequired: g.serverIdRequired !== false,
     packageTabLabels: (g.packageTabLabels && typeof g.packageTabLabels === 'object') ? g.packageTabLabels : {},
     packages: pk,
@@ -3381,8 +3379,6 @@ async function buyExecute(env, ctx, chatId, telegramId) {
     ...(game.g2bulkCode && pkg.g2bulk ? { g2bulkGameCode: pkg.g2bulkGame || game.g2bulkCode, g2bulkCatalogueName: pkg.g2bulk } : {}),
     ...(game.jcplaysProduct && pkg.jcplays ? { jcplaysProduct: game.jcplaysProduct, jcplaysProductId: pkg.jcplays } : {}),
     ...(pkg.voucherId ? { g2bulkVoucherProductId: pkg.voucherId } : {}),
-    ...(game.fazercardCategoryId && pkg.fazercardOfferId ? { fazercardCategoryId: game.fazercardCategoryId, fazercardOfferId: pkg.fazercardOfferId } : {}),
-    ...(game.fazercardGiftCategoryId && pkg.fazercardGiftCardId ? { fazercardGiftCategoryId: game.fazercardGiftCategoryId, fazercardGiftCardId: pkg.fazercardGiftCardId } : {}),
   };
   let data = null;
   try {
@@ -3595,7 +3591,7 @@ async function getProviderFlagsUncached(env) {
     const doc = await res.json();
     if (!doc.fields) return {};
     const flags = {};
-    ['g2bulk', 'fazercard', 'jcplays'].forEach((p) => {
+    ['g2bulk', 'jcplays'].forEach((p) => {
       flags[p] = fsField(doc.fields, p) !== false;
     });
     return flags;
@@ -3655,7 +3651,6 @@ async function getAdminBroadcastSecret(env) {
 // settings/providerFlags disappears from the bot's list too.
 function gameProviderFamily(fulfillProvider) {
   if (fulfillProvider === 'g2bulk' || fulfillProvider === 'g2bulk_voucher') return 'g2bulk';
-  if (fulfillProvider === 'fazercard' || fulfillProvider === 'fazercard_giftcard') return 'fazercard';
   if (fulfillProvider === 'jcplays') return 'jcplays';
   return null;
 }
@@ -3672,7 +3667,7 @@ function buildGameGroupsForCategory(games, flags, cat, genre) {
   const filtered = games.filter((g) => {
     const family = gameProviderFamily(g.fulfillProvider);
     if (family && flags[family] === false) return false;
-    const isVoucher = g.fulfillProvider === 'g2bulk_voucher' || g.fulfillProvider === 'fazercard_giftcard';
+    const isVoucher = g.fulfillProvider === 'g2bulk_voucher';
     if (cat !== 'all' && isVoucher !== wantVoucher) return false; // 'all' = Top Up + Voucher together
     if (wantGenre && g.category !== wantGenre) return false;
     return true;
